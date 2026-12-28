@@ -42,7 +42,7 @@ pub fn kind_of(path: &Path) -> Option<CaptureKind> {
         return None;
     }
     match path.extension()?.to_str()? {
-        "png" | "jpg" => Some(CaptureKind::Screenshot),
+        "png" | "jpg" | "gif" => Some(CaptureKind::Screenshot),
         "mp4" => Some(CaptureKind::Recording),
         _ => None,
     }
@@ -130,6 +130,7 @@ mod tests {
     fn kinds_come_from_prefix_and_extension() {
         assert_eq!(kind_of(Path::new("/a/pinakin-x.png")), Some(CaptureKind::Screenshot));
         assert_eq!(kind_of(Path::new("/a/pinakin-x.jpg")), Some(CaptureKind::Screenshot));
+        assert_eq!(kind_of(Path::new("/a/pinakin-x.gif")), Some(CaptureKind::Screenshot));
         assert_eq!(kind_of(Path::new("/a/pinakin-x.mp4")), Some(CaptureKind::Recording));
         assert_eq!(kind_of(Path::new("/a/other.png")), None);
         assert_eq!(kind_of(Path::new("/a/pinakin-x.txt")), None);
