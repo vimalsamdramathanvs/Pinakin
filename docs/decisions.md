@@ -806,7 +806,7 @@ PATCH for fixes only, MINOR for features and for anything users have to change a
 
 ## Exporting recordings
 
-### D124. GIF export via GStreamer + `image` (`gif` feature)
+### D129. GIF export via GStreamer + `image` (`gif` feature)
 `pinakin export FILE --format gif` decodes recordings with GStreamer (`filesrc ! decodebin ! videoconvert ! videorate ! appsink`, R5: no ffmpeg), pulling one RGBA sample at a time into `GifStreamWriter` without holding the whole recording in memory.
 
 **Encoder choice.** We enabled the `gif` feature on the `image` crate already in `Cargo.toml` (`MIT OR Apache-2.0`, wrapping `gif`, with no extra system packages). Using `GifEncoder::new_with_speed(..., 10)` gives a good balance between encoding speed, palette quality, and file size for screen recordings compared to slower speed=1 (much slower per-frame quantization for marginal size savings) or external tools like `gifski` (larger dependency footprint and GPL/AGPL considerations).
