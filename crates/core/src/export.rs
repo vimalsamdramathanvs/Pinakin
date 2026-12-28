@@ -407,23 +407,33 @@ mod tests {
     }
 
     #[cfg(target_os = "linux")]
-    #[test]
-    fn test_pattern_exports_to_gif() {
+    #[tokio::test(flavor = "multi_thread")]
+    async fn test_pattern_exports_to_gif() {
         use crate::recorder::{RecordOptions, Recorder, Source};
 
         let tmp = tempfile::tempdir().unwrap();
         let mp4 = tmp.path().join("pinakin-test.mp4");
-        let rec = Recorder::start(RecordOptions {
-            path: mp4.clone(),
-            fps: 30,
-            crop: None,
-            source: Source::TestPattern { width: 160, height: 120, num_buffers: Some(30) },
+        let rec_path = mp4.clone();
+        let rec = tokio::task::spawn_blocking(move || {
+            Recorder::start(RecordOptions {
+                path: rec_path,
+                fps: 30,
+                crop: None,
+                source: Source::TestPattern { width: 160, height: 120, num_buffers: Some(30) },
+            })
         })
+        .await
+        .unwrap()
         .unwrap();
-        let _stats = rec.stop().unwrap();
+        let _finished = rec.run(std::future::pending::<()>()).await.unwrap();
 
-        let exported =
-            export_recording(&mp4, ExportOptions { format: ExportFormat::Gif, fps: 12, width: 80 }).unwrap();
+        let export_path = mp4.clone();
+        let exported = tokio::task::spawn_blocking(move || {
+            export_recording(&export_path, ExportOptions { format: ExportFormat::Gif, fps: 12, width: 80 })
+        })
+        .await
+        .unwrap()
+        .unwrap();
         assert_eq!(exported.path, tmp.path().join("pinakin-test.gif"));
         assert_eq!((exported.width, exported.height), (80, 60));
         assert!(exported.frames > 0);
